@@ -1,0 +1,227 @@
+type UserProfileResult = 
+ variant {
+   err: text;
+   ok: UserProfile;
+ };
+type UserProfile = 
+ record {
+   email: text;
+   name: text;
+   ownedParcels: vec ParcelId;
+   "principal": UserId;
+   registeredParcels: vec ParcelId;
+ };
+type UserId = principal;
+type UpdateProfileRequest = 
+ record {
+   email: text;
+   name: text;
+ };
+type UpdateCallStatusRequest = 
+ record {
+   duration: opt nat;
+   requestId: ContactRequestId;
+   status: CallStatus;
+ };
+type TransactionType = 
+ variant {
+   Delist;
+   List;
+   Register;
+   Reject;
+   Transfer;
+   Verify;
+ };
+type TransactionResult = 
+ variant {
+   err: text;
+   ok: Transaction;
+ };
+type TransactionId = nat;
+type Transaction = 
+ record {
+   fromOwner: opt UserId;
+   id: TransactionId;
+   note: opt text;
+   parcelId: ParcelId;
+   price: nat;
+   timestamp: Timestamp;
+   toOwner: UserId;
+   transactionType: TransactionType;
+ };
+type Timestamp = int;
+type RespondContactRequest = 
+ record {
+   accept: bool;
+   requestId: ContactRequestId;
+ };
+type RegisterLandRequest = 
+ record {
+   description: text;
+   documents: vec text;
+   latitude: float64;
+   locationDescription: text;
+   longitude: float64;
+   price: nat;
+   sizeAcres: float64;
+   title: text;
+ };
+type PaymentOrderStatus = 
+ variant {
+   Completed;
+   Failed;
+   Pending;
+   Refunded;
+ };
+type PaymentOrderResult = 
+ variant {
+   err: text;
+   ok: PaymentOrder;
+ };
+type PaymentOrder = 
+ record {
+   amountUsd: nat;
+   buyer: UserId;
+   createdAt: Timestamp;
+   id: OrderId;
+   parcelId: ParcelId;
+   seller: UserId;
+   status: PaymentOrderStatus;
+   stripeCheckoutSessionId: opt text;
+   stripePaymentIntentId: opt text;
+   updatedAt: Timestamp;
+ };
+type ParcelStatus = 
+ variant {
+   Available;
+   Pending;
+   Rejected;
+   Sold;
+ };
+type ParcelId = nat;
+type OrderId = nat;
+type LandRegistryResult = 
+ variant {
+   err: text;
+   ok: LandParcel;
+ };
+type LandParcel = 
+ record {
+   description: text;
+   documents: vec text;
+   id: ParcelId;
+   latitude: float64;
+   locationDescription: text;
+   longitude: float64;
+   owner: UserId;
+   price: nat;
+   registrationTimestamp: Timestamp;
+   sizeAcres: float64;
+   status: ParcelStatus;
+   title: text;
+ };
+type CreatePaymentOrderRequest = 
+ record {
+   amountUsd: nat;
+   parcelId: ParcelId;
+ };
+type CreateContactRequest = 
+ record {
+   buyerName: text;
+   buyerPhone: text;
+   message: text;
+   parcelId: ParcelId;
+ };
+type ContactRequestStatus = 
+ variant {
+   Accepted;
+   Declined;
+   Pending;
+ };
+type ContactRequestResult = 
+ variant {
+   err: text;
+   ok: ContactRequest;
+ };
+type ContactRequestId = nat;
+type ContactRequest = 
+ record {
+   buyerId: UserId;
+   buyerName: text;
+   buyerPhone: text;
+   callDuration: opt nat;
+   callRoomId: text;
+   callStatus: CallStatus;
+   createdAt: Timestamp;
+   id: ContactRequestId;
+   message: text;
+   parcelId: ParcelId;
+   respondedAt: opt Timestamp;
+   sellerId: UserId;
+   status: ContactRequestStatus;
+ };
+type ConfirmPaymentRequest = 
+ record {
+   orderId: OrderId;
+   stripeCheckoutSessionId: text;
+   stripePaymentIntentId: text;
+ };
+type CheckoutSessionResult = 
+ variant {
+   err: text;
+   ok: text;
+ };
+type CallStatus = 
+ variant {
+   Active;
+   Ended;
+   NotStarted;
+ };
+type CallRoomResult = 
+ variant {
+   err: text;
+   ok: CallRoomInfo;
+ };
+type CallRoomInfo = 
+ record {
+   callRoomId: text;
+   callStatus: CallStatus;
+ };
+service : {
+  addAdmin: (newAdmin: UserId) -> (bool);
+  buyLand: (parcelId: ParcelId) -> (TransactionResult);
+  confirmPayment: (req: ConfirmPaymentRequest) -> (PaymentOrderResult);
+  createContactRequest: (req: CreateContactRequest) -> (ContactRequestResult);
+  createPaymentOrder: (req: CreatePaymentOrderRequest) ->
+   (PaymentOrderResult);
+  delistLand: (parcelId: ParcelId) -> (LandRegistryResult);
+  getAllLands: () -> (vec LandParcel) query;
+  getCallRoom: (requestId: ContactRequestId) -> (CallRoomResult) query;
+  getContactRequestsForMyParcels: () -> (vec ContactRequest) query;
+  getContactRequestsForParcel: (parcelId: ParcelId) ->
+   (vec ContactRequest) query;
+  getLand: (parcelId: ParcelId) -> (opt LandParcel) query;
+  getLandHistory: (parcelId: ParcelId) -> (vec Transaction) query;
+  getMarketplaceLands: () -> (vec LandParcel) query;
+  getMyLands: () -> (vec LandParcel) query;
+  getMyPaymentOrders: () -> (vec PaymentOrder) query;
+  getMySentContactRequests: () -> (vec ContactRequest) query;
+  getPaymentOrder: (orderId: OrderId) -> (opt PaymentOrder) query;
+  getUserProfile: (userId: UserId) -> (opt UserProfile) query;
+  initiateCheckout: (orderId: OrderId) -> (CheckoutSessionResult);
+  isAdmin: (userId: UserId) -> (bool) query;
+  listLandForSale: (parcelId: ParcelId, price: nat) -> (LandRegistryResult);
+  registerLand: (req: RegisterLandRequest) -> (LandRegistryResult);
+  rejectLand: (parcelId: ParcelId, reason: text) -> (LandRegistryResult);
+  respondToContactRequest: (req: RespondContactRequest) ->
+   (ContactRequestResult);
+  searchLands: (keyword: text) -> (vec LandParcel) query;
+  searchLandsByPriceRange: (minPrice: nat, maxPrice: nat) ->
+   (vec LandParcel) query;
+  searchLandsBySize: (minSize: float64, maxSize: float64) ->
+   (vec LandParcel) query;
+  setStripeConfig: (secretKey: text, baseUrl: text) -> ();
+  updateCallStatus: (req: UpdateCallStatusRequest) -> (ContactRequestResult);
+  updateUserProfile: (req: UpdateProfileRequest) -> (UserProfileResult);
+  verifyLand: (parcelId: ParcelId) -> (LandRegistryResult);
+}

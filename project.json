@@ -1,0 +1,25 @@
+{
+  "overview": "LandChain is a blockchain-based land registry and marketplace on the Internet Computer. Users can register land parcels, browse and buy available listings with Stripe payments, contact sellers directly, and track full ownership history — all secured by Internet Identity.",
+  "features": [
+    "Land registration with multi-step form (title, location, size, documents)",
+    "Marketplace with search, filters (price, size, status), grid/list views",
+    "Stripe payment checkout for land purchases with ownership transfer",
+    "Contact/call request feature — buyers can message sellers directly",
+    "Seller dashboard for managing contact requests (accept/decline)",
+    "Full on-chain transaction and ownership history per parcel",
+    "Personal dashboard with owned and registered parcels",
+    "Internet Identity login",
+    "Electric teal and sunset orange color scheme with dark mode"
+  ],
+  "category": "productivity",
+  "tags": [
+    "blockchain",
+    "land-registry",
+    "real-estate",
+    "marketplace",
+    "stripe",
+    "payments",
+    "internet-computer"
+  ],
+  "last_updated": "2026-04-18T16:07:26.570Z"
+}

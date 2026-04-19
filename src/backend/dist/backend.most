@@ -1,0 +1,182 @@
+// Version: 3.0.0
+type CallStatus__1054379713 = {#Active; #Ended; #NotStarted};
+type ContactRequestId__380682664 = Nat;
+type ContactRequestStatus__481551653 = {#Accepted; #Declined; #Pending};
+type ContactRequest__132548782 =
+  {
+    buyerId : UserId__206899865;
+    buyerName : Text;
+    buyerPhone : Text;
+    callDuration : ?Nat;
+    callRoomId : Text;
+    callStatus : CallStatus__1054379713;
+    createdAt : Timestamp__509520772;
+    id : ContactRequestId__380682664;
+    message : Text;
+    parcelId : ParcelId__980495136;
+    respondedAt : ?Timestamp__509520772;
+    sellerId : UserId__206899865;
+    status : ContactRequestStatus__481551653
+  };
+type Data__791452850<K, V> =
+  {var count : Nat__490723111; kvs : [var ?(K, V)]};
+type Internal__8484328<K, V> =
+  {children : [var ?Node__46230540<K, V>]; data : Data__791452850<K, V>};
+type LandParcel__674867112 =
+  {
+    description : Text;
+    documents : [Text];
+    id : ParcelId__147707241;
+    latitude : Float;
+    locationDescription : Text;
+    longitude : Float;
+    owner : UserId__501024190;
+    price : Nat;
+    registrationTimestamp : Timestamp__403509269;
+    sizeAcres : Float;
+    status : ParcelStatus__676490451;
+    title : Text
+  };
+type Leaf__809889148<K, V> = {data : Data__791452850<K, V>};
+type List__415060402<T> = List__790383201<T>;
+type List__790383201<T> =
+  {
+    var blockIndex : Nat__490723111;
+    var blocks : [var [var ?T]];
+    var elementIndex : Nat__490723111
+  };
+type Map__158565046<K, V> = Map__297112838<K, V>;
+type Map__297112838<K, V> =
+  {var root : Node__46230540<K, V>; var size : Nat__490723111};
+type Map__605269027<K, V> = Map__158565046<K, V>;
+type Nat__490723111 = Nat__920180692;
+type Nat__920180692 = Nat;
+type Node__46230540<K, V> =
+  {#internal : Internal__8484328<K, V>; #leaf : Leaf__809889148<K, V>};
+type OldCallStatus__296200509 = {#Active; #Ended; #NotStarted};
+type OldContactRequestStatus__281660074 = {#Accepted; #Declined; #Pending};
+type OldContactRequest__347278511 =
+  {
+    buyerId : Principal;
+    buyerName : Text;
+    buyerPhone : Text;
+    callDuration : ?Nat;
+    callRoomId : Text;
+    callStatus : OldCallStatus__296200509;
+    createdAt : Int;
+    id : Nat;
+    message : Text;
+    parcelId : Nat;
+    respondedAt : ?Int;
+    sellerId : Principal;
+    status : OldContactRequestStatus__281660074
+  };
+type OldPaymentOrderStatus__356350420 =
+  {#Completed; #Failed; #Pending; #Refunded};
+type OldPaymentOrder__721545558 =
+  {
+    amountUsd : Nat;
+    buyer : Principal;
+    createdAt : Int;
+    id : Nat;
+    parcelId : Nat;
+    seller : Principal;
+    status : OldPaymentOrderStatus__356350420;
+    stripeCheckoutSessionId : ?Text;
+    stripePaymentIntentId : ?Text;
+    updatedAt : Int
+  };
+type OldPaymentsState__899411387 =
+  {
+    var appBaseUrl : Text;
+    contactRequests : Map__605269027<Nat, OldContactRequest__347278511>;
+    var nextContactRequestId : Nat;
+    var nextOrderId : Nat;
+    orders : Map__605269027<Nat, OldPaymentOrder__721545558>;
+    var stripeSecretKey : Text
+  };
+type OrderId__333941746 = Nat;
+type ParcelId__147707241 = ParcelId__22306055;
+type ParcelId__22306055 = Nat;
+type ParcelId__980495136 = ParcelId__22306055;
+type ParcelStatus__676490451 = {#Available; #Pending; #Rejected; #Sold};
+type PaymentOrderStatus__585576161 =
+  {#Completed; #Failed; #Pending; #Refunded};
+type PaymentOrder__882893589 =
+  {
+    amountUsd : Nat;
+    buyer : UserId__206899865;
+    createdAt : Timestamp__509520772;
+    id : OrderId__333941746;
+    parcelId : ParcelId__980495136;
+    seller : UserId__206899865;
+    status : PaymentOrderStatus__585576161;
+    stripeCheckoutSessionId : ?Text;
+    stripePaymentIntentId : ?Text;
+    updatedAt : Timestamp__509520772
+  };
+type Timestamp__301639476 = Int;
+type Timestamp__403509269 = Timestamp__301639476;
+type Timestamp__509520772 = Timestamp__301639476;
+type TransactionId__138870153 = Nat;
+type TransactionId__509745560 = TransactionId__138870153;
+type TransactionType__714822497 =
+  {#Delist; #List; #Register; #Reject; #Transfer; #Verify};
+type Transaction__214251449 =
+  {
+    fromOwner : ?UserId__501024190;
+    id : TransactionId__509745560;
+    note : ?Text;
+    parcelId : ParcelId__147707241;
+    price : Nat;
+    timestamp : Timestamp__403509269;
+    toOwner : UserId__501024190;
+    transactionType : TransactionType__714822497
+  };
+type UserId__158757552 = Principal;
+type UserId__206899865 = UserId__158757552;
+type UserId__501024190 = UserId__158757552;
+type UserProfile__277499416 =
+  {
+    email : Text;
+    name : Text;
+    ownedParcels : [ParcelId__147707241];
+    principal : UserId__501024190;
+    registeredParcels : [ParcelId__147707241]
+  };
+actor ({
+  in paymentsState : OldPaymentsState__899411387;
+  stable state :
+    {
+      adminSet : List__415060402<UserId__501024190>;
+      var nextParcelId : ParcelId__147707241;
+      var nextTransactionId : TransactionId__509745560;
+      parcels : Map__605269027<ParcelId__147707241, LandParcel__674867112>;
+      transactions :
+        Map__605269027<TransactionId__509745560, Transaction__214251449>;
+      userProfiles :
+        Map__605269027<UserId__501024190, UserProfile__277499416>
+    }
+}, {
+  stable paymentsState :
+    {
+      var appBaseUrl : Text;
+      contactRequests :
+        Map__605269027<ContactRequestId__380682664, ContactRequest__132548782>;
+      var nextContactRequestId : Nat;
+      var nextOrderId : Nat;
+      orders : Map__605269027<OrderId__333941746, PaymentOrder__882893589>;
+      var stripeSecretKey : Text
+    };
+  stable state :
+    {
+      adminSet : List__415060402<UserId__501024190>;
+      var nextParcelId : ParcelId__147707241;
+      var nextTransactionId : TransactionId__509745560;
+      parcels : Map__605269027<ParcelId__147707241, LandParcel__674867112>;
+      transactions :
+        Map__605269027<TransactionId__509745560, Transaction__214251449>;
+      userProfiles :
+        Map__605269027<UserId__501024190, UserProfile__277499416>
+    }
+}) ;
